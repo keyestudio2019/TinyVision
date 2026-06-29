@@ -1,0 +1,13 @@
+{
+    "name": "TinyVision",
+    "dependencies": {
+        "core": "*"
+    },
+    "files": [
+        "TinyVision.ts",
+        "_locales/zh-cn/TinyVision-strings.json"
+    ],
+    "testFiles": [
+        "test.ts"
+    ]
+}
