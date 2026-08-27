@@ -11,7 +11,8 @@ namespace TinyVision {
         //% block="QR"
         QR = 2,
         //% block="Card"
-        Card = 3
+        Card = 3,
+        Line = 4
     }
 
     /**
@@ -41,7 +42,11 @@ namespace TinyVision {
         //% block="Blue"
         Blue = 2,
         //% block="Yellow"
-        Yellow = 3
+        Yellow = 3,
+        //% block="White"
+        White = 4,
+        //% block="Black"
+        Black = 5
     }
 
     // =========================
@@ -55,6 +60,10 @@ namespace TinyVision {
     let colorValue = ""
     let qrValue = ""
     let cardValue = ""
+
+    let lineOffset = 0;
+    let lineAngle = 0;
+    let lineValid = 0;
 
     // =========================
     // 数据解析
@@ -77,8 +86,8 @@ namespace TinyVision {
         if (mode == "FACE") {
             let xy = data.split(",")
             if (xy.length >= 2) {
-                faceXValue  = parseInt(xy[0])
-                faceYValue   = parseInt(xy[1])
+                faceXValue = parseInt(xy[0])
+                faceYValue = parseInt(xy[1])
                 if (faceXValue != 0 && faceYValue != 0) {
                     faceValid = true
                 }
@@ -88,13 +97,19 @@ namespace TinyVision {
             }
         } else if (mode == "COLOR") {
             colorValue = data
-            faceValid = false 
+            faceValid = false
         } else if (mode == "QR") {
             qrValue = data
-            faceValid = false 
+            faceValid = false
         } else if (mode == "CARD") {
             cardValue = data
-            faceValid = false 
+            faceValid = false
+        }else if (mode == "LINE"){
+            let lineVal = data.split(",")
+            lineOffset = parseInt(lineVal[0]);
+            lineAngle = parseInt(lineVal[1]);
+            lineValid = parseInt(lineVal[2]);
+
         }
     }
 
@@ -117,8 +132,8 @@ namespace TinyVision {
         baud: number
     ): void {
         serial.redirect(tx, rx, baud)
-        basic.pause(600) 
-        serial.readString() 
+        basic.pause(600)
+        serial.readString()
 
         control.inBackground(function () {
             while (true) {
@@ -143,7 +158,7 @@ namespace TinyVision {
     //% weight=90
     export function setMode(mode: Mode): void {
         let i = 0
-        faceValid = false 
+        faceValid = false
 
         switch (mode) {
             case Mode.Face:
@@ -167,6 +182,11 @@ namespace TinyVision {
             case Mode.Card:
                 for (; i < 3; i++) {
                     serial.writeLine("MODE:CARD")
+                    basic.pause(50)
+                }
+            case Mode.Line:
+                for (; i < 3; i++) {
+                    serial.writeLine("MODE:LINE")
                     basic.pause(50)
                 }
                 break
@@ -231,6 +251,8 @@ namespace TinyVision {
             case ColorType.Green: return colorValue == "GREEN";
             case ColorType.Blue: return colorValue == "BLUE";
             case ColorType.Yellow: return colorValue == "YELLOW";
+            case ColorType.White: return colorValue == "WHILE";
+            case ColorType.Black: return colorValue == "BLACK";
             default: return false;
         }
     }
@@ -277,4 +299,39 @@ namespace TinyVision {
             default: return false;
         }
     }
+
+    // =========================
+    // 线条识别
+    // =========================
+
+    /**
+     * Line Offset Value
+     */
+    //% block="Line Offset Value"
+    //% group="Line"
+    //% weight=40
+    export function line_offset(): number {
+        return lineOffset
+    }
+
+    /**
+    * Line Angle Value
+    */
+    //% block="Line Angle Value"
+    //% group="Line"
+    //% weight=40
+    export function line_angle(): number {
+        return lineAngle
+    }
+
+    /**
+    * Line Valid Value
+    */
+    //% block="Line Valid Value"
+    //% group="Line"
+    //% weight=40
+    export function line_valid(): number {
+        return lineValid
+    }
+
 }
